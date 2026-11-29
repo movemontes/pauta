@@ -762,7 +762,12 @@ void PlaybackController::play()
                 }
             }
         }
-        mu::notation::pautaHint(severalVoices ? "voices" : "sound");
+        PautaRefAudio* ref = PautaRefAudio::instance();
+        if (ref->hasFile() && ref->on()) {
+            mu::notation::pautaHint("refAudioSync"); // Pauta: the recording is playing along
+        } else {
+            mu::notation::pautaHint(severalVoices ? "voices" : "sound");
+        }
     }
     IF_ASSERT_FAILED(currentPlayer()) {
         return;

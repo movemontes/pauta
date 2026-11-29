@@ -2423,6 +2423,9 @@ void NotationActionController::pautaChartToggle()
     }
     notation->undoStack()->commitChanges();
     notation->notationChanged().notify();
+    if (!toChart) {
+        pautaHint("chartWrite"); // Pauta: Colcheia tells about Notes / Rhythm
+    }
 }
 
 void NotationActionController::pautaChartRhythm()

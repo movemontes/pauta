@@ -47,6 +47,15 @@ static QString hintText(const std::string& key)
     if (key == "sound") {
         return muse::qtrc("appshell", "Want a fuller sound for the instruments? Go to <b>View &gt; Instrument sound &gt; GeneralUser GS</b>.");
     }
+    if (key == "chartStart") {
+        return muse::qtrc("appshell", "Chord symbols go over the slashes. For a division (what everyone plays together), select the measures and press <b>Chart / Notation</b>.");
+    }
+    if (key == "chartWrite") {
+        return muse::qtrc("appshell", "Write the division in these measures. To show only the rhythm, press <b>Notes / Rhythm</b>.");
+    }
+    if (key == "refAudioSync") {
+        return muse::qtrc("appshell", "Recording and score out of step? Click <b>Recording</b> and adjust <b>Where measure 1 starts in the recording</b>.");
+    }
     return QString();
 }
 
