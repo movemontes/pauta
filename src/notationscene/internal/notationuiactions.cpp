@@ -421,6 +421,18 @@ const UiActionList NotationUiActions::s_actions = {
              TranslatableString("action", "S&ave style…"),
              TranslatableString("action", "Save style")
              ),
+    UiAction("pauta-chart-toggle",
+             mu::context::UiCtxProjectOpened,
+             mu::context::CTX_NOTATION_OPENED,
+             TranslatableString("action", "Chart / Notation"),
+             TranslatableString("action", "Chord chart: switch the selected measures between chord slashes and written notes")
+             ),
+    UiAction("pauta-chart-rhythm",
+             mu::context::UiCtxProjectOpened,
+             mu::context::CTX_NOTATION_OPENED,
+             TranslatableString("action", "Notes / Rhythm"),
+             TranslatableString("action", "Chord chart: show the selected division with notes or with rhythm only")
+             ),
     UiAction("pauta-chord-from-notes",
              mu::context::UiCtxProjectOpened,
              mu::context::CTX_NOTATION_OPENED,

@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "playbackcontroller.h"
+#include "pautarefaudio.h"
 
 #include "async/notifylist.h"
 
@@ -186,6 +187,10 @@ void PlaybackController::init()
         if (m_currentSequenceId != -1) {
             resetCurrentSequence();
         }
+
+        // Pauta: the reference recording saved with this score (listen while you write)
+        project::INotationProjectPtr refProject = globalContext()->currentProject();
+        PautaRefAudio::instance()->projectChanged(refProject ? refProject->path().toQString() : QString());
 
         if (!globalContext()->currentProject()) {
             return;
@@ -607,6 +612,7 @@ uint64_t PlaybackController::notationPlaybackKey() const
 void PlaybackController::onNotationChanged()
 {
     setNotation(globalContext()->currentNotation());
+    PautaRefAudio::instance()->setRate(tempoMultiplier()); // Pauta
 }
 
 void PlaybackController::onPartChanged(const Part* part)
@@ -1720,6 +1726,7 @@ void PlaybackController::setTempoMultiplier(double multiplier)
     }
 
     notationPlayback()->setTempoMultiplier(multiplier);
+    PautaRefAudio::instance()->setRate(multiplier); // Pauta: the recording follows the speed, same pitch
     seekRawTick(tick);
     updateLoop();
 

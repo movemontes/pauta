@@ -65,6 +65,9 @@ else()
         internal/mixer.h
         internal/mixerchannel.cpp
         internal/mixerchannel.h
+        internal/pautareferenceaudio.cpp
+        internal/pautareferenceaudio.h
+        internal/pautareferenceaudio_decode.cpp
         internal/clock.cpp
         internal/clock.h
         internal/sequenceio.cpp
@@ -175,6 +178,13 @@ else()
 
     add_subdirectory(../thirdparty/fluidsynth fluidsynth)
     target_link_libraries(muse_audio_engine PRIVATE fluidsynth)
+
+    if (OS_IS_MAC) # Pauta: reference audio is decoded by the system
+        find_library(PautaAudioToolbox NAMES AudioToolbox)
+        target_link_libraries(muse_audio_engine PRIVATE ${PautaAudioToolbox})
+        set_source_files_properties(internal/pautareferenceaudio_decode.cpp PROPERTIES
+            SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
+    endif()
 endif() # End of real engine
 
 if (MUSE_MODULE_AUDIO_EXPORT)

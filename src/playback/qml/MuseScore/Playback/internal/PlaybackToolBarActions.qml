@@ -36,7 +36,7 @@ Item {
     property PlaybackToolBarModel playbackModel: null
 
     property NavigationPanel navPanel: null
-    readonly property int navigationOrderEnd: studyButton.navigation.order
+    readonly property int navigationOrderEnd: refAudioButton.navigation.order
 
     property bool floating: false
 
@@ -44,7 +44,7 @@ Item {
     // which means that it will be exactly at the position of the KDDockWidgets separator
     // between this toolbar and the undo/redo toolbar.
     width: endSeparator.visible ? endSeparator.x
-                                : studyButton.x + studyButton.width
+                                : refAudioButton.x + refAudioButton.width
     height: 40 // Pauta: bigger, bolder playback buttons
 
     ListView {
@@ -304,9 +304,59 @@ Item {
         }
     }
 
+    // Pauta: a recording that plays along while you write (to transcribe by ear)
+    FlatButton {
+        id: refAudioButton
+
+        anchors.left: studyButton.right
+        anchors.leftMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+
+        height: 32
+        orientation: Qt.Horizontal
+        minWidth: 0
+        icon: IconCode.AUDIO
+        text: qsTrc("playback", "Recording")
+
+        accentButton: refAudioPopup.isOpened || (root.playbackModel && root.playbackModel.refAudioOn)
+        transparent: !accentButton
+
+        toolTipTitle: qsTrc("playback", "Listen while you write")
+        toolTipDescription: qsTrc("playback", "A recording that plays together with the score, to write it down by ear")
+
+        navigation.panel: root.navPanel
+        navigation.order: studyButton.navigation.order + 1
+
+        onClicked: {
+            refAudioPopup.toggleOpened()
+        }
+
+        PautaRefAudioPopup {
+            id: refAudioPopup
+            playbackModel: root.playbackModel
+        }
+
+        Component.onCompleted: {
+            if (root.playbackModel && root.playbackModel.pautaDebugOpenRefAudio()) {
+                refOpenTimer.start()
+            }
+        }
+
+        Timer {
+            id: refOpenTimer
+            interval: 6000
+            // test hook only: open like a click does, on the toolbar that is on screen
+            onTriggered: {
+                if (refAudioButton.visible && refAudioButton.Window.window && refAudioButton.Window.window.visible) {
+                    refAudioPopup.toggleOpened()
+                }
+            }
+        }
+    }
+
     SeparatorLine {
         id: endSeparator
-        anchors.left: studyButton.right
+        anchors.left: refAudioButton.right
         anchors.leftMargin: 6
         anchors.topMargin: 2
         anchors.bottomMargin: 2

@@ -69,6 +69,8 @@ Caminhos relativos ao executável. No Mac é `Pauta.app/Contents/MacOS/Pauta`; n
 9. **Atalhos.** `shortcuts.xml` (Windows) já recebeu as mudanças do Pauta junto com o do Mac. Confira mesmo assim.
 10. **Assinatura.** No Mac a assinatura é ad-hoc. No Windows, sem certificado, o SmartScreen mostra "O Windows protegeu o computador": avise no site como passar por esse aviso.
 
+11. **Gravação para ouvir enquanto escreve** (Pauta 1.1). `src/framework/audio/engine/internal/pautareferenceaudio_decode.cpp` lê o mp3/m4a/wav com o decodificador do próprio Mac (AudioToolbox). No Windows, a função `pautaDecodeAudioFile` ainda devolve "not supported": faça com o Media Foundation (`MFCreateSourceReaderFromURL`, saída PCM 16 bits estéreo na taxa pedida). O resto (sincronia, velocidade mais lenta sem mudar o tom) é igual em todos os sistemas.
+
 ## Depois que o Windows funcionar
 - No site (`docs/index.html` e `docs/en/index.html`): o botão de download, os requisitos e a tabela de comparação, que hoje fala em "Atualização no Mac".
 - No README (`README.md` e `README.en.md`).

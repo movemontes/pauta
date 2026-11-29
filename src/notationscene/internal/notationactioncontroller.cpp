@@ -23,6 +23,8 @@
 #include <QClipboard> // Pauta: image capture
 #include <QImage>
 #include <QPainter>
+#include <QCoreApplication>
+#include <functional>
 #include "engraving/dom/page.h"
 #include "engraving/dom/excerpt.h"
 #include "engraving/dom/system.h"
@@ -40,6 +42,8 @@
 #include "engraving/dom/segment.h"
 #include "engraving/dom/factory.h"
 #include "engraving/dom/harmony.h"
+#include "engraving/dom/select.h"
+#include "engraving/dom/selectionfilter.h"
 
 #include "io/file.h"
 
@@ -359,6 +363,8 @@ void NotationActionController::init()
     registerAction("pauta-paste-with-repeats", [] { pautaTogglePasteOption(pautaPasteOptionKey("pauta-paste-with-repeats")); }); // Pauta
     registerAction("pauta-paste-with-tempo", [] { pautaTogglePasteOption(pautaPasteOptionKey("pauta-paste-with-tempo")); }); // Pauta
     registerAction("pauta-chord-from-notes", &Controller::pautaChordSymbolsFromNotes); // Pauta
+    registerAction("pauta-chart-toggle", &Controller::pautaChartToggle); // Pauta: chord chart with divisions
+    registerAction("pauta-chart-rhythm", &Controller::pautaChartRhythm); // Pauta
     registerAction("pauta-export-chord-sheet", [this]() { pautaExportChordSheet(); }); // Pauta
     registerAction("parts", &Controller::openPartsDialog);
     registerAction("staff-text-properties", &Controller::openStaffTextPropertiesDialog);
@@ -740,6 +746,59 @@ void NotationActionController::init()
                     }
                 }
             });
+        }
+
+        // Pauta test hook: PAUTA_DEBUG_SCRIPT="sel 5 6; act pauta-chart-toggle; wait 500; save /path/x.mscz; quit"
+        // runs steps one after the other after the score opens (sel = select measures A to B on the first staff)
+        static bool debugScriptDone = false;
+        if (qEnvironmentVariableIsSet("PAUTA_DEBUG_SCRIPT") && notation && !debugScriptDone) {
+            debugScriptDone = true;
+            auto steps = std::make_shared<QStringList>(qEnvironmentVariable("PAUTA_DEBUG_SCRIPT").split(u';', Qt::SkipEmptyParts));
+            auto runNext = std::make_shared<std::function<void()> >();
+            *runNext = [this, steps, runNext]() {
+                if (steps->isEmpty()) {
+                    return;
+                }
+                const QStringList w = steps->takeFirst().trimmed().split(u' ', Qt::SkipEmptyParts);
+                int delay = 400;
+                auto n = globalContext()->currentNotation();
+                if (!w.isEmpty() && n) {
+                    mu::engraving::Score* sc = n->elements()->msScore();
+                    LOGI() << "[Pauta script] " << w.join(u' ').toStdString();
+                    if (w[0] == u"sel" && w.size() >= 3) {
+                        mu::engraving::Measure* a = nullptr;
+                        mu::engraving::Measure* b = nullptr;
+                        int no = 1;
+                        for (mu::engraving::Measure* m = sc->firstMeasure(); m; m = m->nextMeasure(), ++no) {
+                            if (no == w[1].toInt()) {
+                                a = m;
+                            }
+                            if (no == w[2].toInt()) {
+                                b = m;
+                            }
+                        }
+                        if (a && b) {
+                            n->interaction()->clearSelection();
+                            n->interaction()->select({ a }, SelectType::RANGE, 0);
+                            n->interaction()->select({ b }, SelectType::RANGE, 0);
+                        }
+                    } else if (w[0] == u"act" && w.size() >= 2) {
+                        dispatcher()->dispatch(w[1].toStdString());
+                    } else if (w[0] == u"wait" && w.size() >= 2) {
+                        delay = w[1].toInt();
+                    } else if (w[0] == u"save" && w.size() >= 2) {
+                        if (auto project = globalContext()->currentProject()) {
+                            muse::Ret r = project->save(muse::io::path_t(w.mid(1).join(u' ')), project::SaveMode::SaveCopy);
+                            LOGI() << "[Pauta script] saved: " << r.toString();
+                        }
+                    } else if (w[0] == u"quit") {
+                        QTimer::singleShot(300, []() { QCoreApplication::exit(0); });
+                        return;
+                    }
+                }
+                QTimer::singleShot(delay, [runNext]() { (*runNext)(); });
+            };
+            QTimer::singleShot(2500, [runNext]() { (*runNext)(); });
         }
 
         // Pauta test hook: PAUTA_DEBUG_ACTION=<action> runs one action after the score opens
@@ -2282,6 +2341,135 @@ void NotationActionController::pautaChordSymbolsFromNotes()
         interactive()->info(muse::trc("notation", "No chord recognised"),
                             muse::trc("notation", "Select at least two different notes that sound together."));
     }
+}
+
+// Pauta: chord chart with divisions. Most of the song is chord symbols over slashes; the "divisions" (what the
+// band plays together) are written out, with notes (A) or rhythm only (B).
+namespace {
+struct PautaChartScan {
+    int slashes = 0;                         // chord-chart slashes (no stem)
+    std::vector<mu::engraving::Chord*> written; // anything else: notes or rhythm slashes
+};
+
+PautaChartScan pautaChartScan(mu::engraving::Score* score)
+{
+    PautaChartScan r;
+    const mu::engraving::Selection& sel = score->selection();
+    const mu::engraving::Fraction endTick = sel.tickEnd();
+    for (mu::engraving::staff_idx_t staff = sel.staffStart(); staff < sel.staffEnd(); ++staff) {
+        for (mu::engraving::voice_idx_t v = 0; v < mu::engraving::VOICES; ++v) {
+            const mu::engraving::track_idx_t track = staff * mu::engraving::VOICES + v;
+            for (mu::engraving::Segment* s = sel.startSegment(); s && s->tick() < endTick; s = s->next1(mu::engraving::SegmentType::ChordRest)) {
+                mu::engraving::EngravingItem* e = s->element(track);
+                if (!e || !e->isChord()) {
+                    continue;
+                }
+                mu::engraving::Chord* c = toChord(e);
+                if (c->slash() && c->noStem()) {
+                    ++r.slashes;
+                } else {
+                    r.written.push_back(c);
+                }
+            }
+        }
+    }
+    return r;
+}
+}
+
+void NotationActionController::pautaChartToggle()
+{
+    INotationPtr notation = currentNotation();
+    if (!notation) {
+        return;
+    }
+    mu::engraving::Score* score = notation->elements()->msScore();
+    const mu::engraving::Selection& sel = score->selection();
+    if (!sel.isRange() || !sel.startSegment()) {
+        interactive()->info(muse::trc("notation", "Select some measures first"),
+                            muse::trc("notation", "Click the first measure and Shift-click the last one, then press the button again."));
+        return;
+    }
+
+    const PautaChartScan scan = pautaChartScan(score);
+    // only chart slashes (or nothing) -> open the measures to write the division; anything written -> back to chart slashes
+    const bool toChart = !scan.written.empty() || scan.slashes == 0;
+    LOGI() << "[Pauta chart] slashes " << scan.slashes << ", written " << scan.written.size() << ", to chart " << toChart
+           << ", ticks " << sel.tickStart().ticks() << "-" << sel.tickEnd().ticks();
+
+    const mu::engraving::Fraction tick1 = sel.tickStart();
+    const mu::engraving::Fraction tick2 = sel.tickEnd();
+    const mu::engraving::staff_idx_t staff1 = sel.staffStart();
+    const mu::engraving::staff_idx_t staff2 = sel.staffEnd();
+
+    // keep chord symbols, texts, lyrics and fret diagrams: only the notes and slashes change
+    mu::engraving::SelectionFilter filter = score->selectionFilter();
+    for (auto t : { mu::engraving::ElementsSelectionFilterTypes::CHORD_SYMBOL, mu::engraving::ElementsSelectionFilterTypes::OTHER_TEXT,
+                    mu::engraving::ElementsSelectionFilterTypes::LYRICS, mu::engraving::ElementsSelectionFilterTypes::FRET_DIAGRAM }) {
+        filter.setFiltered(t, false);
+    }
+    filter.setFiltered(mu::engraving::VoicesSelectionFilterTypes::ALL, true);
+
+    notation->undoStack()->prepareChanges(toChart ? muse::TranslatableString("undoableAction", "Chord chart")
+                                                  : muse::TranslatableString("undoableAction", "Write the division"));
+    score->deleteRange(sel.startSegment(), sel.endSegment(), mu::engraving::staff2track(staff1), mu::engraving::staff2track(staff2),
+                       filter, false);
+    score->selection().setRangeTicks(tick1, tick2, staff1, staff2);
+    score->selection().updateSelectedElements();
+    if (toChart) {
+        score->cmdSlashFill();
+        score->selection().setRangeTicks(tick1, tick2, staff1, staff2);
+        score->selection().updateSelectedElements();
+    }
+    notation->undoStack()->commitChanges();
+    notation->notationChanged().notify();
+}
+
+void NotationActionController::pautaChartRhythm()
+{
+    INotationPtr notation = currentNotation();
+    if (!notation) {
+        return;
+    }
+    mu::engraving::Score* score = notation->elements()->msScore();
+    if (!score->selection().isRange()) {
+        interactive()->info(muse::trc("notation", "Select some measures first"),
+                            muse::trc("notation", "Click the first measure and Shift-click the last one, then press the button again."));
+        return;
+    }
+
+    const PautaChartScan scan = pautaChartScan(score);
+    if (scan.written.empty()) {
+        interactive()->info(muse::trc("notation", "Write the division first"),
+                            muse::trc("notation", "This button switches a written division between notes and rhythm only. "
+                                                  "Select measures that have notes."));
+        return;
+    }
+
+    bool allRhythm = true;
+    for (mu::engraving::Chord* c : scan.written) {
+        if (!c->slash()) {
+            allRhythm = false;
+            break;
+        }
+    }
+
+    notation->undoStack()->prepareChanges(allRhythm ? muse::TranslatableString("undoableAction", "Division with notes")
+                                                    : muse::TranslatableString("undoableAction", "Division with rhythm only"));
+    for (mu::engraving::Chord* c : scan.written) {
+        if (allRhythm) {
+            c->setSlash(false, false);
+            c->undoChangeProperty(mu::engraving::Pid::STEM_DIRECTION, mu::engraving::PropertyValue::fromValue<mu::engraving::DirectionV>(
+                                      mu::engraving::DirectionV::AUTO));
+        } else if (!c->slash()) {
+            c->setSlash(true, false);
+            // rhythm slashes in a chart have their stems up
+            c->undoChangeProperty(mu::engraving::Pid::STEM_DIRECTION, mu::engraving::PropertyValue::fromValue<mu::engraving::DirectionV>(
+                                      mu::engraving::DirectionV::UP));
+        }
+    }
+    notation->undoStack()->commitChanges();
+    notation->notationChanged().notify();
 }
 
 void NotationActionController::pautaToggleFinaleStyle()

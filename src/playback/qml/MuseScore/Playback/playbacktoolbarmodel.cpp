@@ -20,6 +20,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "playbacktoolbarmodel.h"
+#include "playback/internal/pautarefaudio.h"
+#include "translation.h"
+#include "log.h"
 
 #include "types/translatablestring.h"
 
@@ -54,6 +57,8 @@ void PlaybackToolBarModel::load()
 
 void PlaybackToolBarModel::setupConnections()
 {
+    connect(PautaRefAudio::instance(), &PautaRefAudio::changed, this, &PlaybackToolBarModel::refAudioChanged);
+
     playbackController()->isPlayAllowedChanged().onNotify(this, [this]() {
         emit isPlayAllowedChanged();
     });
@@ -396,4 +401,73 @@ QVariant PlaybackToolBarModel::tempo() const
 qreal PlaybackToolBarModel::tempoMultiplier() const
 {
     return playbackController()->tempoMultiplier();
+}
+
+// Pauta: reference recording (listen while you write)
+bool PlaybackToolBarModel::refAudioHasFile() const
+{
+    return PautaRefAudio::instance()->hasFile();
+}
+
+bool PlaybackToolBarModel::refAudioOn() const
+{
+    return PautaRefAudio::instance()->on();
+}
+
+void PlaybackToolBarModel::setRefAudioOn(bool on)
+{
+    PautaRefAudio::instance()->setOn(on);
+}
+
+QString PlaybackToolBarModel::refAudioName() const
+{
+    return PautaRefAudio::instance()->fileName();
+}
+
+double PlaybackToolBarModel::refAudioOffset() const
+{
+    return PautaRefAudio::instance()->offsetSecs();
+}
+
+double PlaybackToolBarModel::refAudioVolume() const
+{
+    return PautaRefAudio::instance()->volume();
+}
+
+void PlaybackToolBarModel::setRefAudioVolume(double v)
+{
+    PautaRefAudio::instance()->setVolume(v);
+}
+
+void PlaybackToolBarModel::chooseRefAudio()
+{
+    const std::vector<std::string> filter {
+        muse::trc("playback", "Audio files") + " (*.mp3 *.m4a *.aac *.wav *.aiff *.aif *.flac *.caf)"
+    };
+    const muse::io::path_t file = interactive()->selectOpeningFileSync(muse::trc("playback", "Choose the recording"), "", filter);
+    if (file.empty()) {
+        return;
+    }
+    QString error;
+    if (!PautaRefAudio::instance()->chooseFile(file.toQString(), error)) {
+        LOGE() << "[Pauta] reference audio: " << error.toStdString();
+        interactive()->info(muse::trc("playback", "Could not open this recording"),
+                            muse::trc("playback", "Pauta opens MP3, M4A, WAV, AIFF and FLAC files. Try another file."));
+    }
+}
+
+void PlaybackToolBarModel::nudgeRefAudioOffset(double secs)
+{
+    PautaRefAudio* ref = PautaRefAudio::instance();
+    ref->setOffsetSecs(std::max(-30.0, ref->offsetSecs() + secs));
+}
+
+void PlaybackToolBarModel::removeRefAudio()
+{
+    PautaRefAudio::instance()->remove();
+}
+
+bool PlaybackToolBarModel::pautaDebugOpenRefAudio() const
+{
+    return qEnvironmentVariableIsSet("PAUTA_DEBUG_OPEN_REFAUDIO");
 }
