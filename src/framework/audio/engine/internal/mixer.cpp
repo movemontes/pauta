@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "mixer.h"
+#include "pautareferenceaudio.h"
 
 #include "audio/common/audiosanitizer.h"
 #include "audio/common/audioerrors.h"
@@ -181,6 +182,7 @@ void Mixer::setOutputSpec(const OutputSpec& spec)
     ONLY_AUDIO_ENGINE_THREAD;
 
     m_outputSpec = spec;
+    PautaReferenceAudio::instance().setOutputSampleRate(spec.sampleRate); // Pauta
 
     AbstractAudioSource::setOutputSpec(spec);
 
@@ -224,6 +226,11 @@ samples_t Mixer::process(float* outBuffer, samples_t samplesPerChannel)
 {
     ONLY_AUDIO_ENGINE_THREAD;
 
+    // Pauta: the reference recording follows the playback position of the score
+    PautaReferenceAudio& refAudio = PautaReferenceAudio::instance();
+    const bool refActive = refAudio.wantsToPlay() && !m_clocks.empty();
+    const msecs_t refClockBefore = refActive ? playbackPosition() : 0;
+
     for (const IClockPtr& clock : m_clocks) {
         clock->forward((samplesPerChannel * 1000000) / m_outputSpec.sampleRate);
     }
@@ -231,7 +238,13 @@ samples_t Mixer::process(float* outBuffer, samples_t samplesPerChannel)
     size_t outBufferSize = samplesPerChannel * m_outputSpec.audioChannelCount;
     std::fill(outBuffer, outBuffer + outBufferSize, 0.f);
 
-    if (m_isIdle && m_tracksToProcessWhenIdle.empty() && (m_isSilence && !m_shouldProcessMasterFxDuringSilence)) {
+    if (refActive) {
+        const IClockPtr clock = *m_clocks.begin();
+        const msecs_t refClockAfter = clock->isRunning() ? playbackPosition() : refClockBefore;
+        refAudio.mix(outBuffer, samplesPerChannel, m_outputSpec.audioChannelCount, refClockBefore, refClockAfter);
+    }
+
+    if (!refActive && m_isIdle && m_tracksToProcessWhenIdle.empty() && (m_isSilence && !m_shouldProcessMasterFxDuringSilence)) {
         notifyNoAudioSignal();
         return 0;
     }
@@ -259,7 +272,7 @@ samples_t Mixer::process(float* outBuffer, samples_t samplesPerChannel)
         writeTrackToAuxBuffers(trackBuffer.data(), channel->outputParams().auxSends, samplesPerChannel);
     }
 
-    if (m_masterParams.muted || samplesPerChannel == 0 || (m_isSilence && !m_shouldProcessMasterFxDuringSilence)) {
+    if (m_masterParams.muted || samplesPerChannel == 0 || (!refActive && m_isSilence && !m_shouldProcessMasterFxDuringSilence)) {
         notifyNoAudioSignal();
         return 0;
     }

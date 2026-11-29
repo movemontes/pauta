@@ -440,6 +440,8 @@ MenuItem* AppMenuModel::makeToolsMenu()
         makeSeparator(),
         makeMenuItem("slash-fill"),
         makeMenuItem("slash-rhythm"),
+        makeMenuItem("pauta-chart-toggle"),
+        makeMenuItem("pauta-chart-rhythm"),
         makeSeparator(),
         makeMenuItem("pitch-spell-sharps"),
         makeMenuItem("pitch-spell-flats"),

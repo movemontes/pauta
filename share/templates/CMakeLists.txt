@@ -72,6 +72,7 @@ install(DIRECTORY
       04-Solo/04-Piano
       04-Solo/05-Bass_+_Tablature
       04-Solo/06-Voice_+_Guitar
+      04-Solo/07-Chord_Chart
       DESTINATION ${Mscore_SHARE_NAME}${Mscore_INSTALL_NAME}templates/04-Solo
       )
 

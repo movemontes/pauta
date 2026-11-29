@@ -1,6 +1,22 @@
 # Pauta para Windows: guia para a sessão que vai fazer
 
-Escrito em 27/11/2026, quando a versão do Mac era a 1.0.9 (commit 0ea5fb52).
+Escrito em 27/11/2026, quando a versão do Mac era a 1.0.9 (commit 0ea5fb52). Atualizado em 29/11/2026 para a 1.1.1.
+
+## Como está agora (29/11/2026)
+- A branch **`windows`** no GitHub tem o trabalho do Windows: o workflow `.github/workflows/pauta_windows.yml`, o instalador `.msi`, os ícones `.ico` e os ajustes de caminhos. A última compilação na nuvem deu certo (28/11).
+- Em 29/11 a **1.1.1 do Mac foi juntada na `windows`**, então ela já tem tudo o que o Mac tem:
+  - **1.1:** cifra com divisões (modelo "Chord Chart", botões Cifra / Partitura e Notas / Ritmo) e a Gravação (ouvir a gravação da música enquanto escreve);
+  - **1.1.1:** dicas da Colcheia para esses recursos.
+- A leitura de áudio da Gravação no Windows (item 11) foi escrita com o Media Foundation, mas **só foi testada a compilação na nuvem**. Falta testar de verdade no laptop.
+- **Antes de mexer**, rode `git pull` na branch `windows`.
+
+## Para manter o Windows igual ao Mac
+A versão do Mac anda na branch `main` (no Mac, `pauta`). Depois de cada versão nova do Mac:
+1. Junte a `main` na `windows`: `git checkout windows && git pull && git merge origin/main`.
+2. Envie com `git push origin windows`. O push já dispara a compilação na nuvem (1h a 2h).
+3. Teste o instalador no laptop e ponha o `Pauta-windows.msi` na mesma versão do GitHub, ao lado do `Pauta-mac.dmg` (com o OK do dono).
+
+Tudo o que for só do Windows fica na `windows`. Código que serve para os dois sistemas vai para a `main`, pelo Mac.
 
 ## Se você está no laptop Windows do dono
 - O dono está nesse laptop e pode testar o Pauta ali mesmo.
@@ -52,6 +68,12 @@ O Mac não compila para Windows: o MuseScore no Windows precisa do Visual Studio
 
 **Testar:** o dono tem um laptop Windows. Teste lá: abrir, criar partitura pelos modelos, tocar, exportar PDF, vídeo e MusicXML, abrir um arquivo do Finale e a atualização automática. Mostre prints ao dono.
 
+Da 1.1 e 1.1.1, teste também:
+- criar pelo modelo **Cifra com divisões** (a Colcheia deve aparecer com uma dica);
+- selecionar compassos e apertar **Cifra / Partitura** e **Notas / Ritmo**;
+- a **Gravação** (item 11);
+- o texto dos botões e das dicas em português.
+
 ## O que hoje só funciona no Mac (precisa de versão Windows)
 Caminhos relativos ao executável. No Mac é `Pauta.app/Contents/MacOS/Pauta`; no Windows, `bin/Pauta.exe`, com os dados em `share/` ao lado. O original já usa `../Resources` no Mac e outro lugar no Windows (veja `globalconfiguration.cpp:75`). Siga esse mesmo padrão.
 
@@ -68,6 +90,10 @@ Caminhos relativos ao executável. No Mac é `Pauta.app/Contents/MacOS/Pauta`; n
 8. **Ícone.** Hoje só existe o `.icns` do Mac (`share/icons/AppIcon/`). O Windows precisa de um `.ico`: gere a partir de `PautaAppIcon_1024.png` (veja `buildscripts/pauta/make_icon.py`).
 9. **Atalhos.** `shortcuts.xml` (Windows) já recebeu as mudanças do Pauta junto com o do Mac. Confira mesmo assim.
 10. **Assinatura.** No Mac a assinatura é ad-hoc. No Windows, sem certificado, o SmartScreen mostra "O Windows protegeu o computador": avise no site como passar por esse aviso.
+
+11. **Gravação para ouvir enquanto escreve** (Pauta 1.1). `src/framework/audio/engine/internal/pautareferenceaudio_decode.cpp` lê o áudio com o decodificador do próprio sistema: AudioToolbox no Mac e Media Foundation no Windows (`pautaDecodeWithMediaFoundation`: lê em float, converte para estéreo e para a taxa do app). O resto (sincronia, mais lento sem mudar o tom) é igual em todos os sistemas.
+   - **Já feito, falta testar no laptop:** no Pauta, clique em **Gravação**, escolha um mp3 e um m4a, dê play e veja se toca junto com a partitura. Veja também no modo Estudar, com a velocidade mais baixa.
+   - Se não abrir, o aviso na tela mostra o motivo ("cannot open", "cannot convert"...).
 
 ## Depois que o Windows funcionar
 - No site (`docs/index.html` e `docs/en/index.html`): o botão de download, os requisitos e a tabela de comparação, que hoje fala em "Atualização no Mac".

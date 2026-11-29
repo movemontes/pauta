@@ -164,6 +164,8 @@ private:
     void pautaCopyLayoutToParts(bool ask = true);
     void pautaToggleRepeatWings();
     void pautaChordSymbolsFromNotes();
+    void pautaChartToggle();
+    void pautaChartRhythm();
     void pautaExportChordSheet(const QString& forcedPath = QString());
     void openPartsDialog();
     void openTupletOtherDialog();

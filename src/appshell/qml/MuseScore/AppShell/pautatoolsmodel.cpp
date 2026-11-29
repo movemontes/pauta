@@ -28,6 +28,8 @@ void PautaToolsModel::load()
         { "note-input", IconCode::Code::EDIT, "Write" },
         { "lyrics", IconCode::Code::LYRICS, "Lyrics" },
         { "chord-text", IconCode::Code::CHORD_SYMBOL, "Chord" },
+        { "pauta-chart-toggle", IconCode::Code::RHYTHM_ONLY, "Chart / Notation" },
+        { "pauta-chart-rhythm", IconCode::Code::NOTE_HEAD, "Notes / Rhythm" },
         { "add-slur", IconCode::Code::NOTE_SLUR, "Slur" },
         { "add-hairpin", IconCode::Code::HAIRPIN, "Crescendo" },
         { "staff-text", IconCode::Code::TEXT_ABOVE_STAFF, "Text" },

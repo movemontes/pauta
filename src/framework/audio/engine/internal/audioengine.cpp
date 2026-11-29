@@ -21,6 +21,7 @@
  */
 
 #include "audioengine.h"
+#include "pautareferenceaudio.h"
 
 #include "global/defer.h"
 
@@ -157,6 +158,7 @@ void AudioEngine::setMode(const RenderMode newMode)
     }
 
     m_mode = newMode;
+    PautaReferenceAudio::instance().setRealtime(m_mode == RenderMode::RealTimeMode); // Pauta: never in exports
 
     switch (m_mode) {
     case RenderMode::RealTimeMode:

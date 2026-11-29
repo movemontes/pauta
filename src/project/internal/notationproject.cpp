@@ -29,6 +29,7 @@
 #include <QBuffer>
 #include <QDir>
 #include <QFile>
+#include <QTimer>
 
 #include "global/io/buffer.h"
 #include "global/io/file.h"
@@ -49,6 +50,7 @@
 
 #include "iprojectautosaver.h"
 #include "notation/internal/masternotation.h"
+#include "notation/internal/pautapasteextras.h" // Pauta: Colcheia hints
 #include "notation/notationerrors.h"
 #include "projectaudiosettings.h"
 #include "projectfileinfoprovider.h"
@@ -402,6 +404,10 @@ Ret NotationProject::createNew(const ProjectCreateOptions& projectOptions)
     // Load template if present
     if (!projectOptions.templatePath.empty()) {
         Ret ret = loadTemplate(projectOptions);
+        if (ret && projectOptions.templatePath.toQString().contains(QStringLiteral("Chord_Chart"))) {
+            // Pauta: once the score is on screen, Colcheia tells how to open a division
+            QTimer::singleShot(1500, []() { mu::notation::pautaHint("chartStart"); });
+        }
         return ret;
     }
 

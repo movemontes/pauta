@@ -28,6 +28,7 @@
 #include "iplaybackcontroller.h"
 #include "notation/inotationconfiguration.h"
 #include "context/iglobalcontext.h"
+#include "iinteractive.h"
 
 namespace mu::playback {
 class PlaybackToolBarModel : public muse::uicomponents::AbstractMenuModel
@@ -53,11 +54,19 @@ class PlaybackToolBarModel : public muse::uicomponents::AbstractMenuModel
     Q_PROPERTY(bool studyLoopOn READ studyLoopOn NOTIFY studyStateChanged)
     Q_PROPERTY(bool studyCountInOn READ studyCountInOn NOTIFY studyStateChanged)
 
+    // Pauta: reference recording (listen while you write)
+    Q_PROPERTY(bool refAudioHasFile READ refAudioHasFile NOTIFY refAudioChanged)
+    Q_PROPERTY(bool refAudioOn READ refAudioOn WRITE setRefAudioOn NOTIFY refAudioChanged)
+    Q_PROPERTY(QString refAudioName READ refAudioName NOTIFY refAudioChanged)
+    Q_PROPERTY(double refAudioOffset READ refAudioOffset NOTIFY refAudioChanged)
+    Q_PROPERTY(double refAudioVolume READ refAudioVolume WRITE setRefAudioVolume NOTIFY refAudioChanged)
+
     QML_ELEMENT
 
     muse::GlobalInject<notation::INotationConfiguration> notationConfiguration;
     muse::ContextInject<IPlaybackController> playbackController = { this };
     muse::ContextInject<context::IGlobalContext> globalContext = { this };
+    muse::ContextInject<muse::IInteractive> interactive = { this };
 
 public:
     explicit PlaybackToolBarModel(QObject* parent = nullptr);
@@ -89,6 +98,18 @@ public:
     Q_INVOKABLE bool pautaDebugOpenStudy() const;
     Q_INVOKABLE bool pautaDebugRunStudy() const;
 
+    bool refAudioHasFile() const;
+    bool refAudioOn() const;
+    void setRefAudioOn(bool on);
+    QString refAudioName() const;
+    double refAudioOffset() const;
+    double refAudioVolume() const;
+    void setRefAudioVolume(double v);
+    Q_INVOKABLE void chooseRefAudio();
+    Q_INVOKABLE void nudgeRefAudioOffset(double secs);
+    Q_INVOKABLE void removeRefAudio();
+    Q_INVOKABLE bool pautaDebugOpenRefAudio() const;
+
 public slots:
     void setIsToolbarFloating(bool floating);
     void setPlayPosition(qreal position);
@@ -104,6 +125,7 @@ signals:
     void playPositionChanged();
     void tempoChanged();
     void studyStateChanged();
+    void refAudioChanged();
 
 private:
     void setupConnections();
