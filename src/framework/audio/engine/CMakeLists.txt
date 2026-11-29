@@ -184,6 +184,10 @@ else()
         target_link_libraries(muse_audio_engine PRIVATE ${PautaAudioToolbox})
         set_source_files_properties(internal/pautareferenceaudio_decode.cpp PROPERTIES
             SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
+    elseif (OS_IS_WIN) # Pauta: on Windows, Media Foundation decodes the reference audio
+        target_link_libraries(muse_audio_engine PRIVATE mfplat mfreadwrite mfuuid ole32)
+        set_source_files_properties(internal/pautareferenceaudio_decode.cpp PROPERTIES
+            SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
     endif()
 endif() # End of real engine
 

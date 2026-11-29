@@ -21,6 +21,7 @@ constexpr int SEARCH = 384;          // how far (frames) a grain may move to mat
 constexpr int SEARCH_STEP = 2;
 constexpr int CORR_STEP = 4;         // compare every 4th frame: enough to line up the waves
 constexpr double RESYNC_SECS = 0.08; // further than this from the score position: jump
+constexpr double PI = 3.14159265358979323846; // M_PI is not defined by default with Visual Studio
 }
 
 PautaReferenceAudio& PautaReferenceAudio::instance()
@@ -104,7 +105,7 @@ void PautaReferenceAudio::resetStretch(double srcPos)
     if (m_window.size() != GRAIN) {
         m_window.resize(GRAIN);
         for (int i = 0; i < GRAIN; ++i) {
-            m_window[i] = float(0.5 - 0.5 * std::cos(2.0 * M_PI * i / GRAIN)); // periodic Hann: halves add up to 1
+            m_window[i] = float(0.5 - 0.5 * std::cos(2.0 * PI * i / GRAIN)); // periodic Hann: halves add up to 1
         }
     }
 }
