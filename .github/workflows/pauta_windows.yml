@@ -127,15 +127,25 @@ jobs:
         $lic = Get-ChildItem "$env:RUNNER_TEMP\gugs" -Recurse -Include LICENSE*, *license* -File | Select-Object -First 1
         if ($lic) { Copy-Item $lic.FullName "$env:INSTALL_DIR\licenses\GeneralUser-GS-LICENSE.txt" }
 
-    - name: Clash Grotesk (from a repository secret; never in Git)
+    - name: Clash Grotesk (from repository secrets; never in Git)
       shell: pwsh
       env:
-        CLASH_GROTESK_ZIP_B64: ${{ secrets.CLASH_GROTESK_ZIP_B64 }}
+        # One small secret per file: a secret holds at most 48 KB, and a Windows
+        # environment variable at most 32767 characters. Each is a zip, in base64:
+        # CLASH_GROTESK_MEDIUM_ZIP_B64: ClashGrotesk-Medium.otf
+        # CLASH_GROTESK_SEMIBOLD_ZIP_B64: ClashGrotesk-Semibold.otf
+        # CLASH_GROTESK_LICENSE_ZIP_B64: LICENSE.txt (the ITF Free Font License)
+        CLASH_GROTESK_MEDIUM_ZIP_B64: ${{ secrets.CLASH_GROTESK_MEDIUM_ZIP_B64 }}
+        CLASH_GROTESK_SEMIBOLD_ZIP_B64: ${{ secrets.CLASH_GROTESK_SEMIBOLD_ZIP_B64 }}
+        CLASH_GROTESK_LICENSE_ZIP_B64: ${{ secrets.CLASH_GROTESK_LICENSE_ZIP_B64 }}
       run: |
-        if (-not $env:CLASH_GROTESK_ZIP_B64) { echo "::warning::secret CLASH_GROTESK_ZIP_B64 not set; Pauta uses Archivo"; exit 0 }
+        if (-not $env:CLASH_GROTESK_MEDIUM_ZIP_B64 -or -not $env:CLASH_GROTESK_SEMIBOLD_ZIP_B64) { echo "::warning::Clash Grotesk secrets not set; Pauta uses Archivo"; exit 0 }
         $zip = "$env:RUNNER_TEMP\clash.zip"
-        [IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String($env:CLASH_GROTESK_ZIP_B64))
-        Expand-Archive $zip "$env:RUNNER_TEMP\clash"
+        foreach ($b64 in $env:CLASH_GROTESK_MEDIUM_ZIP_B64, $env:CLASH_GROTESK_SEMIBOLD_ZIP_B64, $env:CLASH_GROTESK_LICENSE_ZIP_B64) {
+          if (-not $b64) { continue }
+          [IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String($b64))
+          Expand-Archive -Force $zip "$env:RUNNER_TEMP\clash"
+        }
         New-Item -ItemType Directory -Force "$env:INSTALL_DIR\fonts" | Out-Null
         foreach ($f in 'ClashGrotesk-Medium.otf', 'ClashGrotesk-Semibold.otf') {
           $src = Get-ChildItem "$env:RUNNER_TEMP\clash" -Recurse -Filter $f | Select-Object -First 1
