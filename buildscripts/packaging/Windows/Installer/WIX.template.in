@@ -68,7 +68,7 @@
         <Property Id="WixShellExecTarget" Value="[INSTALL_ROOT]bin\$(var.ExeName)" />
         <CustomAction Id="LaunchApplication" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" />
 
-        <Component Id="RegisterTypes" Directory="TARGETDIR" Guid="76707452-ee26-4f9a-9650-2cf2c70a6448">
+        <Component Id="RegisterTypes" Directory="TARGETDIR" Guid="8ac3b963-920e-4aec-bb68-7d8df10efd85">
             <!-- In order to work with Default Programs -->
             <?define CapabilitiesKey="SOFTWARE\$(var.ShortProdName)\Capabilities"?>
             <RegistryKey Root="$(var.RegistryRoot)" Key="$(var.CapabilitiesKey)">
