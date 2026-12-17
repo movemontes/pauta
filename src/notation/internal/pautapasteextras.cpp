@@ -15,6 +15,7 @@
 #include "engraving/dom/keylist.h"
 #include "engraving/dom/keysig.h"
 #include "engraving/dom/measure.h"
+#include "engraving/dom/note.h"
 #include "engraving/dom/score.h"
 #include "engraving/dom/segment.h"
 #include "engraving/dom/select.h"
