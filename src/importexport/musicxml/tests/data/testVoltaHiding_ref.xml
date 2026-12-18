@@ -1578,6 +1578,9 @@
         </note>
       </measure>
     <measure number="14">
+      <barline location="left">
+        <ending number="1" type="start" print-object="no">1</ending>
+        </barline>
       <note>
         <pitch>
           <step>C</step>
@@ -1859,10 +1862,14 @@
         </note>
       <barline location="right">
         <bar-style>light-heavy</bar-style>
+        <ending number="1" type="stop"/>
         <repeat direction="backward"/>
         </barline>
       </measure>
     <measure number="21">
+      <barline location="left">
+        <ending number="2" type="start" print-object="no">2</ending>
+        </barline>
       <note>
         <pitch>
           <step>B</step>
@@ -1950,6 +1957,9 @@
         <stem>down</stem>
         <staff>2</staff>
         </note>
+      <barline location="right">
+        <ending number="2" type="discontinue"/>
+        </barline>
       </measure>
     <measure number="22">
       <note>

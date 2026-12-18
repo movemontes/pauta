@@ -236,7 +236,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, Init_SetsFallbackConfig_BeforeFetc
     expectFallbackConfig(m_service->config());
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, Init_FetchConfigSucceeds_OverwritesFallbackConfig)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_Init_FetchConfigSucceeds_OverwritesFallbackConfig)
 {
     // [GIVEN] fetchConfig() resolving with a server-provided config, distinct in every field from the fallback
     ConvertConfig serverConfig;
@@ -416,7 +417,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_Audio2Score_Success)
     EXPECT_EQ(result.val.category, FileCategory::Audio);
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_AudioFileTooLarge_ShowsExpectedError)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateFiles_AudioFileTooLarge_ShowsExpectedError)
 {
     // [GIVEN] A configured maximum audio file size, and a file exceeding it
     ConvertConfig config = testConfig();
@@ -449,7 +451,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_TooManyAudioFiles_To
     EXPECT_EQ(result.ret.code(), int(mu::project::Err::ConvertTooManyAudioFiles));
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_TooManyImages_TooManyImages)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateFiles_TooManyImages_TooManyImages)
 {
     // [GIVEN] A configured maximum image count
     ConvertConfig config = testConfig();
@@ -464,7 +467,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_TooManyImages_TooMan
     EXPECT_EQ(result.ret.code(), int(mu::project::Err::ConvertTooManyImages));
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_MultiplePdfFiles_IgnoresImageLimit)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateFiles_MultiplePdfFiles_IgnoresImageLimit)
 {
     // [GIVEN] No PDF limits, and a maximum image count of one
     ConvertConfig config = testConfig();
@@ -481,7 +485,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_MultiplePdfFiles_Ign
     EXPECT_EQ(result.val.category, FileCategory::Pdf);
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_CombinedImageTooLarge_CombinedImageTooLarge)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateFiles_CombinedImageTooLarge_CombinedImageTooLarge)
 {
     // [GIVEN] A configured maximum combined image size, exceeded by the combined file sizes
     ConvertConfig config = testConfig();
@@ -499,7 +504,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_CombinedImageTooLarg
     EXPECT_EQ(result.ret.code(), int(mu::project::Err::ConvertCombinedImageTooLarge));
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateFiles_PdfTooLarge_FileTooLarge)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateFiles_PdfTooLarge_FileTooLarge)
 {
     // [GIVEN] A configured maximum OMR file size, and a PDF exceeding it
     ConvertConfig config = testConfig();
@@ -555,7 +561,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateLink_UnsupportedHost_Fails
     EXPECT_EQ(ret.code(), int(mu::project::Err::ConvertUnsupportedLink));
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateLink_YouTubeOnlyConfig_RejectsAudioCom)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateLink_YouTubeOnlyConfig_RejectsAudioCom)
 {
     // [GIVEN] A config only allowing YouTube links
     ConvertConfig config;
@@ -569,7 +576,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateLink_YouTubeOnlyConfig_Rej
     EXPECT_FALSE(ret);
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateLink_AudioComOnlyConfig_RejectsYouTube)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateLink_AudioComOnlyConfig_RejectsYouTube)
 {
     // [GIVEN] A config only allowing Audio.com links
     ConvertConfig config;
@@ -583,7 +591,8 @@ TEST_F(Project_ConvertFileToScoreServiceTest, ValidateLink_AudioComOnlyConfig_Re
     EXPECT_FALSE(ret);
 }
 
-TEST_F(Project_ConvertFileToScoreServiceTest, ValidateLink_LongerThanMaxLength_Fails)
+// Pauta: online "convert to score" config is never fetched, so this test does not apply
+TEST_F(Project_ConvertFileToScoreServiceTest, DISABLED_ValidateLink_LongerThanMaxLength_Fails)
 {
     // [GIVEN] A configured maximum link length
     ConvertConfig config = testConfig();

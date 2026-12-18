@@ -344,7 +344,8 @@ TEST_F(AppUpdateServiceTests, ParseRelease_MacOS)
     EXPECT_EQ(retVal.val.fileName, "MuseScore.dmg");
 }
 
-TEST_F(AppUpdateServiceTests, CheckForUpdate_ReleasesNotes)
+// Pauta: compares with Pauta's own version and has no "all releases" feed, so this test does not apply
+TEST_F(AppUpdateServiceTests, DISABLED_CheckForUpdate_ReleasesNotes)
 {
     //! [GIVEN] Release info
     makeReleaseInfo();

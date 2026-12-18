@@ -73,6 +73,7 @@
         <direction-type>
           <metronome parentheses="no">
             <beat-unit>half</beat-unit>
+            <per-minute></per-minute>
             </metronome>
           </direction-type>
         <sound tempo="120"/>

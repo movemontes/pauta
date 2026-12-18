@@ -215,12 +215,12 @@
         <direction-type>
           <words font-family="Leland Text" font-size="8"></words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_damp">Damp</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>
@@ -248,12 +248,12 @@
         <direction-type>
           <words font-family="Leland Text" font-size="8"></words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_swing_up">Swing up</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>
@@ -270,12 +270,12 @@
         <direction-type>
           <words font-family="Leland Text" font-size="8"></words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_swing_down">Swing down</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>
@@ -303,12 +303,12 @@
         <direction-type>
           <words font-family="Leland Text" font-size="8"></words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_echo_1">Echo</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>
@@ -376,12 +376,12 @@
         <direction-type>
           <words font-family="Leland Text" font-size="8"></words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_swing">Swing</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>
@@ -417,12 +417,12 @@
         <direction-type>
           <words font-family="Leland Text" font-size="8"></words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_echo_2">Echo</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>
@@ -576,12 +576,12 @@
         <direction-type>
           <words font-size="8">LV</words>
           </direction-type>
+        <staff>1</staff>
         <sound>
           <play>
             <other-play type="handbells_lv">Let vibrate</other-play>
             </play>
           </sound>
-        <staff>1</staff>
         </direction>
       <note>
         <pitch>

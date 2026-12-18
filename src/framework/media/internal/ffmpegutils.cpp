@@ -259,8 +259,13 @@ FFmpegLibPathsList findLibraryPaths(const io::path_t& configPath, const io::path
         appendLibraryPathsForAllVersions(automaticCandidates, path, FFmpegCandidateOrigin::Automatic);
     }
 
-    // Pauta: the FFmpeg inside the app (first default path) always wins; it is the one we test
-    const String bundledKey = defaultPaths.empty() ? String() : searchPathKey(normalizedSearchPath(defaultPaths.front()));
+    // Pauta: the FFmpeg inside the app always wins; it is the one we test
+#if defined(Q_OS_MAC)
+    const String bundledKey = searchPathKey(normalizedSearchPath(
+                                                io::path_t(QCoreApplication::applicationDirPath() + "/../Frameworks/ffmpeg")));
+#else
+    const String bundledKey;
+#endif
     std::sort(automaticCandidates.begin(), automaticCandidates.end(), [&bundledKey](const FFmpegLibPaths& first, const FFmpegLibPaths& second) {
         const bool firstBundled = searchPathKey(first.searchDir) == bundledKey;
         const bool secondBundled = searchPathKey(second.searchDir) == bundledKey;
